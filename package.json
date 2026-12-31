@@ -20,7 +20,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test",
     "lint:examples": "node bin/soroban-errcode-lint.js examples/clean",
     "check:clean": "node bin/soroban-errcode-lint.js examples/clean",
     "check:broken": "node bin/soroban-errcode-lint.js examples/broken"
