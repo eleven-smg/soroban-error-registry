@@ -107,8 +107,8 @@ the failure it claims to detect.
 
 The parser is lexical, not a full Rust front end. It recognises:
 
-- `#[contracterror]` followed by any number of other attributes and then an
-  `enum` declaration.
+- `#[contracterror]` or a qualified form such as `#[soroban_sdk::contracterror]`,
+  followed by any number of other attributes and then an `enum` declaration.
 - Unit variants with a decimal or hexadecimal discriminant, or none at all.
 - Per-variant attributes such as `#[cfg(feature = "testutils")]`.
 - Line comments, nested block comments, string literals, raw strings and char
@@ -118,7 +118,7 @@ It does not understand:
 
 - Discriminants that are expressions or constants (`= BASE + 1`). These are
   skipped rather than guessed at. See issue #4.
-- The fully qualified `#[soroban_sdk::contracterror]` form. See issue #1.
+- Aliases such as `#[sdk_error]` introduced by `use soroban_sdk::contracterror as sdk_error;`.
 - Tuple or struct variants, which `#[contracterror]` does not support anyway.
 - Enums produced by macro expansion.
 
@@ -128,7 +128,7 @@ is acceptable here; a false accusation in CI is not.
 ## Development
 
 ```bash
-npm test          # node --test test/
+npm test          # node --test
 npm run check:clean
 npm run check:broken
 ```

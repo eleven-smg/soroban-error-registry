@@ -32,6 +32,53 @@ test("reads variant names, explicit codes and hexadecimal codes", () => {
 	)
 })
 
+test("reads a qualified contracterror and keeps the attribute and variant lines", () => {
+	const source = [
+		"// Errors returned by the vault",
+		"#[soroban_sdk::contracterror]",
+		"#[repr(u32)]",
+		"pub enum VaultError {",
+		"    Closed = 400,",
+		"}",
+	].join("\n")
+
+	assert.deepEqual(parseContractErrors(source, "vault.rs"), [{
+		name: "VaultError",
+		file: "vault.rs",
+		line: 2,
+		variants: [{ name: "Closed", value: 400, line: 5 }],
+	}])
+})
+
+test("a bare attribute cannot consume the enum after a qualified attribute", () => {
+	const source = [
+		"#[contracterror]",
+		"pub struct NotAnEnum;",
+		"#[ crate :: sdk :: contracterror ]",
+		"pub enum First { A = 1 }",
+		"#[contracterror]",
+		"pub enum Second { B = 2 }",
+	].join("\n")
+
+	assert.deepEqual(
+		parseContractErrors(source).map((item) => [item.name, item.line]),
+		[["First", 3], ["Second", 5]],
+	)
+})
+
+test("ignores lookalikes, comments and strings containing qualified attributes", () => {
+	const source = [
+		"// #[sdk::contracterror]",
+		'const DOC: &str = r#"#[sdk::contracterror]"#;',
+		"#[sdk::contracterror_extra]",
+		"#[othercontracterror]",
+		"#[sdk::contracterror::other]",
+		"pub enum Unrelated { A = 1 }",
+	].join("\n")
+
+	assert.deepEqual(parseContractErrors(source), [])
+})
+
 test("ignores the attribute inside comments", () => {
 	const source = [
 		"/// Historically this was #[contracterror] but it was removed.",

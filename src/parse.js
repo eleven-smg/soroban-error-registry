@@ -9,7 +9,7 @@
 
 import { blankComments } from "./comments.js"
 
-const ATTRIBUTE = "#[contracterror]"
+const ATTRIBUTE = /#\[\s*(?:[A-Za-z_][A-Za-z0-9_]*\s*::\s*)*contracterror\s*\]/g
 const IDENT_CHAR = /[A-Za-z0-9_]/
 
 /**
@@ -35,18 +35,18 @@ export function parseContractErrors(source, filePath = "<memory>") {
 	const lineOffsets = buildLineOffsets(clean)
 	const found = []
 
+	const attributes = [...clean.matchAll(ATTRIBUTE)]
 	let cursor = 0
-	while (true) {
-		const attributeAt = clean.indexOf(ATTRIBUTE, cursor)
-		if (attributeAt === -1) break
-		cursor = attributeAt + ATTRIBUTE.length
+	for (const [index, match] of attributes.entries()) {
+		const attributeAt = match.index
+		if (attributeAt < cursor) continue
+		const afterAttribute = attributeAt + match[0].length
 
 		// Only look for the enum keyword before the next attribute, so an
 		// attribute that is not followed by an enum cannot swallow the next one.
-		const nextAttribute = clean.indexOf(ATTRIBUTE, cursor)
-		const limit = nextAttribute === -1 ? clean.length : nextAttribute
+		const limit = attributes[index + 1]?.index ?? clean.length
 
-		const keywordAt = findEnumKeyword(clean, cursor, limit)
+		const keywordAt = findEnumKeyword(clean, afterAttribute, limit)
 		if (keywordAt === -1) continue
 
 		const identifier = readIdentifier(clean, skipWhitespace(clean, keywordAt + 4))
